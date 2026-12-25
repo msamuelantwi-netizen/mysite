@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Keys: learn piano keyboard</title>
+    <meta
+      name="claude:search"
+      content="An interactive piano keyboard course from beginner to advanced. Pick a lesson, listen to it, then practise it note by note on an on-screen keyboard or the computer keys. Covers scales, chords, melodies and blues."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Figtree:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Learn piano keyboard</h1>
+      <p class="mute">
+        Choose a lesson, press Listen, then Practise on your piano keyboard. The
+        yellow key and the yellow finger show what to play next.
+      </p>
+      <div class="row" id="levels"></div>
+      <div class="row" id="lessons"></div>
+      <h2 id="title"></h2>
+      <p id="text"></p>
+      <p><strong>Easy steps:</strong> <span id="easy"></span></p>
+      <div class="row">
+        <button id="midi">Connect my keyboard</button
+        ><button id="mic">Listen to my keyboard (microphone)</button>
+      </div>
+      <p id="midistate" class="mute" role="status">
+        Plug your keyboard into the computer with USB, then press Connect.
+      </p>
+      <p id="notes" class="mute"></p>
+      <div class="row">
+        <button id="prev">Previous lesson</button
+        ><button id="listen">Listen</button
+        ><button id="practise">Practise</button
+        ><button id="done">Mark as learned</button
+        ><button id="next">Next lesson</button
+        ><button id="melody">Play the melody</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="hands"></div>
+      <div id="score"></div>
+      <div class="scroll" id="sc"><div id="kb"></div></div>
+      <h2>Full staff for this lesson</h2>
+      <div id="full"></div>
+      <p id="progress" class="mute"></p>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
