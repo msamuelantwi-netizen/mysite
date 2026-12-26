@@ -186,3 +186,50 @@ button[aria-pressed="true"] {
   height: 210px;
   fill: #17203a;
 }
+@media (max-width: 600px) {
+  main {
+    padding: 12px 8px 24px;
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+  h2 {
+    font-size: 1.2rem;
+  }
+  .row {
+    gap: 6px;
+  }
+  button:not(.k) {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+  #levels,
+  #lessons {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  #levels button,
+  #lessons button {
+    flex: none;
+  }
+  #kb {
+    width: 748px;
+    height: 170px;
+  }
+  .w {
+    width: 34px;
+    height: 170px;
+  }
+  .b {
+    width: 22px;
+    height: 106px;
+    margin: 0 -11px;
+    font-size: 0.65rem;
+  }
+  #score svg {
+    height: 130px;
+  }
+  #full svg {
+    height: 180px;
+  }
+}

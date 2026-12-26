@@ -433,6 +433,11 @@ function hint(a) {
     keys[n].dataset.f = f[a.length > 1 ? k : 0];
     keys[n].classList.add("hint");
   });
+  if (a && a.length && $("sc").scrollTo)
+    $("sc").scrollTo({
+      left: keys[a[0]].offsetLeft - $("sc").clientWidth / 2,
+      behavior: "smooth",
+    });
 }
 function stop() {
   timers.forEach(clearTimeout);
@@ -532,7 +537,7 @@ $("listen").onclick = () => {
         score(j);
         hands(j);
         s.forEach(flash);
-      }, j * 480),
+      }, j * 800),
     ),
   );
 };
