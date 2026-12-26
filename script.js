@@ -875,8 +875,31 @@ function speak(t, wait = 800) {
   u.lang = "en-US";
   u.rate = 0.95;
   busy = Date.now() + wait;
+  speechSynthesis.resume();
   speechSynthesis.speak(u);
 }
+let unlocked = false;
+document.addEventListener(
+  "click",
+  () => {
+    if (unlocked || !window.speechSynthesis) return;
+    unlocked = true;
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    speechSynthesis.speak(u);
+  },
+  true,
+);
+$("voicetest").onclick = () => {
+  if (!window.speechSynthesis) {
+    $("midistate").textContent =
+      "This browser has no voice. Open the link in Safari or Chrome.";
+    return;
+  }
+  speak("The voice is working");
+  $("midistate").textContent =
+    "If you hear nothing, turn up the media volume and turn off silent mode.";
+};
 function fx(ok) {
   speak(ok ? "Good" : "Try again");
 }
