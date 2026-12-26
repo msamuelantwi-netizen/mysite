@@ -154,7 +154,7 @@ button[aria-pressed="true"] {
   content: attr(data-f);
   position: absolute;
   left: 50%;
-  bottom: 44px;
+  bottom: 24px;
   transform: translateX(-50%);
   width: 22px;
   height: 22px;
@@ -362,4 +362,142 @@ body.practising #sc {
 body.practising #kb {
   height: 100%;
   min-height: 0;
+}
+
+#run {
+  display: none;
+  background: #fff;
+  border-radius: 4px;
+  fill: #17203a;
+}
+body.practising.running main #run {
+  display: block !important;
+  flex: 6 1 0;
+  min-height: 150px;
+}
+body.practising.running main #hands,
+body.practising.running main #full {
+  display: none;
+}
+#palm {
+  position: absolute;
+  bottom: 0;
+  height: 48%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.8;
+  transition: left 0.3s;
+}
+.k[data-h]::before {
+  content: attr(data-h);
+  position: absolute;
+  z-index: 4;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #9b1d3a;
+  color: #fff;
+  font:
+    700 14px/24px Figtree,
+    sans-serif;
+  text-align: center;
+}
+.k.hint[data-h]::before {
+  background: #17203a;
+}
+.k.hint[data-h]::after {
+  display: none;
+}
+body.working #palm,
+body.working .k[data-h]::before {
+  display: none;
+}
+#pause {
+  display: none;
+}
+body.running:not(.working) #pause {
+  display: block;
+  position: fixed;
+  z-index: 8;
+  left: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #9b1d3a;
+  color: #fff;
+  border: 0;
+  font-size: 1.2rem;
+}
+body.practising.running:not(.working) main > #pause {
+  display: block !important;
+}
+body.practising.running main #sc {
+  flex: 4 1 0;
+}
+#lessons {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  counter-reset: l;
+  padding-bottom: 6px;
+}
+#lessons button {
+  counter-increment: l;
+  flex: 0 0 180px;
+  height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+#lessons button::before {
+  content: "";
+  align-self: stretch;
+  margin: 0 -8px;
+  height: 68px;
+  flex: none;
+  background:
+    repeating-linear-gradient(
+        90deg,
+        transparent 0 16px,
+        #17203a 16px 28px,
+        transparent 28px 32px
+      )
+      top/100% 60% no-repeat,
+    repeating-linear-gradient(90deg, #fff 0 21px, #9aa3b8 21px 22px);
+  border-bottom: 6px solid #f2b624;
+}
+#lessons button::after {
+  content: "Lesson " counter(l);
+  order: -0;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+body.practising main #hands {
+  display: none;
+}
+body.practising #full {
+  flex: 5 1 0;
+  background: #fff;
+}
+body.practising #sc {
+  flex: 5 1 0;
+}
+@media (max-height: 500px) {
+  body.practising #title,
+  body.practising #keytype {
+    display: none;
+  }
+  body.practising .row button,
+  body.practising .row select {
+    min-height: 30px;
+    padding: 2px 8px;
+  }
 }

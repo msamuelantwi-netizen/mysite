@@ -226,6 +226,43 @@ const M = [
     "1 3 4 5 1 3 4 5 1 3 4 5 3 1 3 2",
   ],
 ];
+function board(j) {
+  let o = $("palm");
+  if (!o) {
+    o = document.createElement("div");
+    o.id = "palm";
+    $("kb").append(o);
+  }
+  Object.values(keys).forEach((k) => delete k.dataset.h);
+  o.innerHTML = "";
+  if (level == "Staff reading") return;
+  const n0 = steps[j][0],
+    f = +fing[j][0],
+    start =
+      7 * Math.floor(n0 / 12) +
+      [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][n0 % 12] -
+      (left ? 5 - f : f - 1);
+  const ks = [1, 2, 3, 4, 5].map((n) => {
+    const w = start + (left ? 5 - n : n - 1),
+      k =
+        keys[
+          12 * Math.floor(w / 7) + [0, 2, 4, 5, 7, 9, 11][((w % 7) + 7) % 7]
+        ];
+    if (k) k.dataset.h = n;
+    return k;
+  });
+  const v = ks.filter(Boolean),
+    x0 = Math.min(...v.map((k) => k.offsetLeft)),
+    x1 = Math.max(...v.map((k) => k.offsetLeft + k.offsetWidth));
+  o.style.left = x0 + "px";
+  o.style.width = x1 - x0 + "px";
+  let g = "";
+  (left ? [5, 4, 3, 2, 1] : [1, 2, 3, 4, 5]).forEach((n, c) => {
+    const top = { 1: 34, 2: 10, 3: 2, 4: 8, 5: 22 }[n];
+    g += `<rect x="${c * 20 + 2}" y="${top}" width="16" height="${90 - top}" rx="8" fill="${fing[j].includes(n) ? "#e8924a" : "#d9a583"}"/>`;
+  });
+  o.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">${g}<ellipse cx="50" cy="94" rx="50" ry="26" fill="#d9a583"/></svg>`;
+}
 let handX = null;
 function hands(j = pos < 0 ? 0 : pos) {
   const read = level == "Staff reading";
@@ -264,6 +301,7 @@ function hands(j = pos < 0 ? 0 : pos) {
   }
   $("hands").innerHTML =
     `<svg viewBox="0 0 ${count * W} 250" role="img" aria-label="Hand moving on the piano keys">${h}<g id="hand">${g}</g></svg>`;
+  board(j);
   const el = $("hand"),
     from = handX === null ? 0 : handX - (cx + first * W);
   handX = cx + first * W;
@@ -277,11 +315,7 @@ function tip() {
   const kind = (n) =>
     (N[n % 12].includes("#")
       ? '<span class="chip bk">BLACK key</span> '
-      : '<span class="chip wk">WHITE key</span> ') +
-    nm(n) +
-    " (" +
-    (n - 47) +
-    ")";
+      : '<span class="chip wk">WHITE key</span> ') + nm(n);
   $("keytype").innerHTML =
     level == "Staff reading"
       ? ""
@@ -321,9 +355,7 @@ function tip() {
     ": " +
     (level == "Staff reading"
       ? ""
-      : "play " +
-        steps[pos].map((n) => nm(n) + " (key " + (n - 47) + ")").join(" + ") +
-        " ") +
+      : "play " + steps[pos].map(nm).join("+") + " ") +
     "with " +
     hand +
     "-hand finger " +
@@ -360,9 +392,13 @@ function score(cur) {
       h += `<ellipse cx="${x + side}" cy="${y}" rx="6.5" ry="4.8" style="fill:${c}"/>`;
     });
   });
+  steps.forEach(
+    (s, j) =>
+      (h += `<text x="${65 + j * 36}" y="160" font-size="15" font-weight="700" text-anchor="middle" style="fill:#d40000">${fing[j] || ""}</text>`),
+  );
   const w = 70 + steps.length * 36;
   $("score").innerHTML =
-    `<svg width="${w}" viewBox="0 0 ${w} 150" role="img" aria-label="Music staff for this lesson">${h}</svg>`;
+    `<svg width="${w}" viewBox="0 0 ${w} 165" role="img" aria-label="Music staff for this lesson">${h}</svg>`;
   if (cur >= 0) $("score").scrollLeft = cur * 36 - 80;
   grand(cur);
 }
@@ -437,8 +473,17 @@ function grand(cur = -1) {
     if (level != "Staff reading")
       h += `<text x="${x}" y="172" font-size="10" text-anchor="middle">${s.map((n) => nm(n).slice(0, -1)).join("")}</text>`;
   });
+  steps.forEach((s, j) => {
+    const x = 65 + j * 36,
+      f = fing[j] || "",
+      w2 = f.length * 8 + 14;
+    if (j == cur)
+      h += `<rect x="${x - 9}" y="-6" width="18" height="168" rx="9" fill="#9b1d3a" opacity=".22"/>`;
+    if (f)
+      h += `<rect x="${x - w2 / 2}" y="-34" width="${w2}" height="22" rx="11" style="fill:#9b1d3a"/><text x="${x}" y="-18" font-size="14" font-weight="700" text-anchor="middle" style="fill:#fff">${f}</text>`;
+  });
   $("full").innerHTML =
-    `<svg width="${w}" viewBox="0 -15 ${w} 195" role="img" aria-label="Full staff for this lesson">${h}</svg>`;
+    `<svg width="${w}" viewBox="0 -38 ${w} 220" role="img" aria-label="Full staff for this lesson">${h}</svg>`;
   if (cur >= 0) $("full").scrollLeft = cur * 36 - 120;
 }
 let level = "Staff reading",
@@ -456,12 +501,7 @@ for (let n = 48; n <= 84; n++) {
     black = N[n % 12].includes("#");
   b.className = "k " + (black ? "b" : "w");
   b.setAttribute("aria-label", nm(n));
-  b.innerHTML =
-    "<span><strong>" +
-    (n - 47) +
-    "</strong>" +
-    (black ? "" : "<br>" + nm(n)) +
-    "</span>";
+  if (!black) b.textContent = nm(n);
   b.onpointerdown = () => press(n);
   b.onclick = (e) => {
     if (!e.detail) press(n);
@@ -510,6 +550,7 @@ function hint(a) {
     });
 }
 function stop() {
+  endRun();
   timers.forEach(clearTimeout);
   timers = [];
   $("keytype").textContent = "";
@@ -521,10 +562,16 @@ function stop() {
 }
 function press(n) {
   flash(n);
+  if (run) {
+    run.press(n);
+    return;
+  }
   if (pos < 0) return;
   const s = steps[pos];
   if (!s.includes(n)) {
     miss++;
+    note(s[0], 1);
+    fx(false);
     $("status").textContent =
       nm(n) +
       " is not it. " +
@@ -534,6 +581,7 @@ function press(n) {
     return;
   }
   got.add(n);
+  fx(true);
   keys[n].classList.remove("hint");
   if (got.size < s.length) return;
   got.clear();
@@ -546,6 +594,7 @@ function press(n) {
       "Complete with " +
       miss +
       " wrong notes. Aim for zero, then try the Lesson exercise and Practice song.";
+    speak("Well done! You finished. Wrong notes: " + miss, 4000);
   } else {
     score(pos);
     hint(steps[pos]);
@@ -807,5 +856,227 @@ $("melody").onclick = () => {
       : steps.map((a, j) => nm(a[0]) + " (" + fing[j] + ")").join("  ");
   $("sc").scrollLeft = keys[steps[0][0]].offsetLeft - 60;
   $("practise").onclick();
+};
+let run = null,
+  weak = {};
+try {
+  weak = JSON.parse(localStorage.getItem("keys-weak")) || {};
+} catch (e) {}
+function note(n, d) {
+  weak[n] = Math.max(0, (weak[n] || 0) + d);
+  try {
+    localStorage.setItem("keys-weak", JSON.stringify(weak));
+  } catch (e) {}
+}
+function speak(t, wait = 800) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = "en-US";
+  u.rate = 0.95;
+  busy = Date.now() + wait;
+  speechSynthesis.speak(u);
+}
+function fx(ok) {
+  speak(ok ? "Good" : "Try again");
+}
+function draw(list, f = []) {
+  const bass = left || list.every((s) => s.every((n) => n < 60)),
+    base = bass ? 18 : 30,
+    at = (d) => 96 - (d - base) * 7;
+  const line = (y, a, b, w = 2) =>
+    `<path d="M${a} ${y}H${b}" stroke="#17203a" stroke-width="${w}"/>`;
+  let h = "",
+    g = "";
+  for (let k = 0; k < 5; k++) h += line(40 + k * 14, 0, 900);
+  list.forEach((s, j) => {
+    const x = 100 + j * 80,
+      ds = s.map((n) => {
+        const name = nm(n);
+        return {
+          d: "CDEFGAB".indexOf(name[0]) + 7 * +name.slice(-1),
+          sharp: name[1] == "#",
+        };
+      });
+    let m = "";
+    ds.forEach(({ d, sharp }) => {
+      for (let l = base - 2; l >= d; l -= 2) m += line(at(l), x - 15, x + 15);
+      for (let l = base + 10; l <= d; l += 2) m += line(at(l), x - 15, x + 15);
+      if (sharp)
+        m += `<text x="${x - 26}" y="${at(d) + 7}" font-size="20">♯</text>`;
+      m += `<ellipse cx="${x}" cy="${at(d)}" rx="10" ry="7" transform="rotate(-20 ${x} ${at(d)})"/>`;
+    });
+    const lo = Math.min(...ds.map((o) => o.d)),
+      hi = Math.max(...ds.map((o) => o.d)),
+      up = lo + hi < 2 * (base + 4),
+      sx = up ? x + 9 : x - 9;
+    m += `<path d="M${sx} ${at(up ? lo : hi)}L${sx} ${at(up ? hi : lo) + (up ? -44 : 44)}" stroke-width="2.5" style="stroke:currentColor"/>`;
+    const t = f[j] || "",
+      w = Math.max(30, t.length * 12 + 14);
+    if (t)
+      m += `<rect x="${x - w / 2}" y="-32" width="${w}" height="30" rx="15" fill="#9b1d3a"/><text x="${x}" y="-11" font-size="18" font-weight="700" text-anchor="middle" style="fill:#fff">${t}</text>`;
+    g += `<g id="s${j}" fill="#17203a" color="#17203a">${m}</g>`;
+  });
+  $("run").innerHTML =
+    `<svg viewBox="0 -40 600 220" width="100%" height="100%">${h}<g id="mv">${g}</g><rect x="-600" y="10" width="660" height="140" fill="#fff"/>${[0, 1, 2, 3, 4].map((k) => line(40 + k * 14, 0, 60)).join("")}<text x="4" y="${bass ? 84 : 94}" font-size="${bass ? 58 : 72}">${bass ? "𝄢" : "𝄞"}</text><rect x="91" y="-40" width="18" height="215" rx="9" fill="#9b1d3a" opacity=".25"/></svg>`;
+}
+function endRun() {
+  if (!run) return;
+  cancelAnimationFrame(run.raf);
+  clearInterval(run.timer);
+  run = null;
+  document.body.classList.remove("running", "working");
+  Object.values(keys).forEach((k) => k.classList.remove("hint"));
+}
+function openRun(title) {
+  stop();
+  document.body.classList.add("practising", "running");
+  $("title").textContent = title;
+}
+const say = (t) => ($("status").textContent = t);
+function guide(j) {
+  Object.values(keys).forEach((k) => k.classList.remove("hint"));
+  if (level == "Staff reading" || !steps[j]) return;
+  board(j);
+  steps[j].forEach((n, k) => {
+    keys[n].dataset.f = fing[j][k] || fing[j][0];
+    keys[n].classList.add("hint");
+  });
+  if ($("sc").scrollTo)
+    $("sc").scrollTo({
+      left: keys[steps[j][0]].offsetLeft - $("sc").clientWidth / 2,
+      behavior: "smooth",
+    });
+}
+$("scrolling").onclick = () => {
+  const list = steps.slice(),
+    beat = 60000 / +$("bpm").value;
+  openRun("Scrolling staff");
+  draw(list, fing);
+  let t0 = performance.now() + 4 * beat,
+    held = 0,
+    hits = 0,
+    wrong = 0,
+    shown = -1;
+  const done = [],
+    got = new Set(),
+    now = () => ((held || performance.now()) - t0) / beat;
+  const mark = (j, ok) => {
+    done[j] = true;
+    const el = $("s" + j);
+    el.setAttribute("fill", ok ? "#1a7f37" : "#d40000");
+    el.setAttribute("color", ok ? "#1a7f37" : "#d40000");
+    note(list[j][0], ok ? -1 : 1);
+    if (ok) hits++;
+  };
+  run = {
+    press(n) {
+      if (held) return;
+      let j = 0;
+      while (done[j]) j++;
+      if (!list[j] || now() < j - 0.45) return;
+      if (!list[j].includes(n)) {
+        wrong++;
+        note(list[j][0], 1);
+        return fx(false);
+      }
+      got.add(n);
+      fx(true);
+      if (got.size == list[j].length) {
+        got.clear();
+        mark(j, true);
+      }
+    },
+    pause() {
+      if (held) {
+        t0 += performance.now() - held;
+        held = 0;
+        $("pause").textContent = "❚❚";
+        tick();
+      } else {
+        held = performance.now();
+        cancelAnimationFrame(run.raf);
+        $("pause").textContent = "▶";
+      }
+    },
+  };
+  const tick = () => {
+    let j = 0;
+    while (done[j]) j++;
+    if (j < list.length && now() > j) t0 = performance.now() - j * beat;
+    const t = now();
+    $("mv").setAttribute("transform", `translate(${-t * 80} 0)`);
+    if (j != shown) {
+      shown = j;
+      guide(j);
+    }
+    if (t > list.length) {
+      say("Finished: " + list.length + " notes, wrong keys: " + wrong + ".");
+      speak("Well done! You finished. Wrong keys: " + wrong, 4000);
+      return;
+    }
+    run.raf = requestAnimationFrame(tick);
+  };
+  $("pause").textContent = "❚❚";
+  say("The music waits at the bar until you play the right key.");
+  tick();
+};
+$("pause").onclick = () => run && run.pause && run.pause();
+$("workout").onclick = () => {
+  openRun("5-minute workout");
+  document.body.classList.add("working");
+  const pool = [];
+  for (let n = 48; n <= 79; n++) if (!N[n % 12].includes("#")) pool.push(n);
+  const end = Date.now() + 300000;
+  let cur,
+    right = 0,
+    wrong = 0;
+  const next = () => {
+    const list = pool.filter((n) => n != cur),
+      w = list.map((n) => 1 + 4 * (weak[n] || 0));
+    let r = Math.random() * w.reduce((a, b) => a + b, 0);
+    cur = list.find((n, k) => (r -= w[k]) < 0);
+    draw([[cur]]);
+  };
+  const clock = () => {
+    const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    $("keytype").textContent =
+      "Time left " +
+      Math.floor(s / 60) +
+      ":" +
+      String(s % 60).padStart(2, "0") +
+      " · correct " +
+      right +
+      " · wrong " +
+      wrong;
+    if (!s) {
+      clearInterval(run.timer);
+      run.over = true;
+      say("Workout complete.");
+      speak("Well done! Your five minute workout is complete.", 4000);
+    }
+  };
+  run = {
+    press(n) {
+      if (this.over) return;
+      if (n == cur) {
+        fx(true);
+        right++;
+        note(cur, -1);
+        say("Correct: " + nm(n));
+        next();
+      } else {
+        fx(false);
+        wrong++;
+        note(cur, 1);
+        say("You played " + nm(n) + ". The staff shows " + nm(cur) + ".");
+      }
+      clock();
+    },
+  };
+  run.timer = setInterval(clock, 1000);
+  say("Play the note on the staff.");
+  next();
+  clock();
 };
 show();
