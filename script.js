@@ -742,7 +742,7 @@ $("mic").onclick = async () => {
       audio: {
         echoCancellation: false,
         noiseSuppression: false,
-        autoGainControl: false,
+        autoGainControl: true,
       },
     });
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
@@ -761,9 +761,9 @@ $("mic").onclick = async () => {
     setInterval(() => {
       an.getFloatTimeDomainData(buf);
       const level = Math.sqrt(buf.reduce((a, v) => a + v * v, 0) / buf.length);
-      if (level < 0.01 || level > prev * 1.6) armed = true;
+      if (level < 0.003 || level > prev * 1.6) armed = true;
       prev = level;
-      if (level < 0.01 || Date.now() < busy) {
+      if (level < 0.003 || Date.now() < busy) {
         count = 0;
         return;
       }
