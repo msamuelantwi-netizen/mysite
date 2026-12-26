@@ -130,6 +130,11 @@ const L = {
       "Moves your whole hand between two chords.",
       "C4+E4+G4 G4+B4+D5 C4+E4+G4 G4+B4+D5",
     ],
+    [
+      "Long staff practice",
+      "A long line of notes: up two octaves and back down.",
+      "C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4",
+    ],
   ],
 };
 const F = {
@@ -167,6 +172,7 @@ const F = {
     "1 2 3 1 3 2 1",
     "4 3 2 1",
     "135 135 135 135",
+    "1 2 3 1 2 3 4 1 2 3 1 2 3 4 5 4 3 2 1 3 2 1 4 3 2 1 3 2 1",
   ],
 };
 let miss = 0,
@@ -193,6 +199,31 @@ const M = [
     "London Bridge",
     "G4 A4 G4 F4 E4 F4 G4 D4 E4 F4 E4 F4 G4",
     "4 5 4 3 2 3 4 1 2 3 2 3 4",
+  ],
+  [
+    "Hot Cross Buns",
+    "E4 D4 C4 E4 D4 C4 C4 C4 C4 C4 D4 D4 D4 D4 E4 D4 C4",
+    "3 2 1 3 2 1 1 1 1 1 2 2 2 2 3 2 1",
+  ],
+  [
+    "Au Clair de la Lune",
+    "C4 C4 C4 D4 E4 D4 C4 E4 D4 D4 C4",
+    "1 1 1 2 3 2 1 3 2 2 1",
+  ],
+  [
+    "Lightly Row",
+    "G4 E4 E4 F4 D4 D4 C4 D4 E4 F4 G4 G4 G4",
+    "5 3 3 4 2 2 1 2 3 4 5 5 5",
+  ],
+  [
+    "Row, Row, Row Your Boat",
+    "C4 C4 C4 D4 E4 E4 D4 E4 F4 G4",
+    "1 1 1 2 3 3 2 3 4 5",
+  ],
+  [
+    "When the Saints",
+    "C4 E4 F4 G4 C4 E4 F4 G4 C4 E4 F4 G4 E4 C4 E4 D4",
+    "1 3 4 5 1 3 4 5 1 3 4 5 3 1 3 2",
   ],
 ];
 let handX = null;
@@ -229,7 +260,7 @@ function hands(j = pos < 0 ? 0 : pos) {
   for (let n = 1; n <= 5; n++) {
     const lit = use.includes(String(n)),
       base = cx + (x(n) - cx) * 0.45;
-    g += `<g class="${lit ? "tap" : ""}"><path d="M${base} 205L${x(n)} ${tips[n - 1]}" stroke="${lit ? "#e8924a" : "#d9a583"}" stroke-width="28" stroke-linecap="round"/><text x="${x(n)}" y="${tips[n - 1] - 18}" text-anchor="middle" font-size="20" font-weight="700" fill="#d40000">${n}</text></g>`;
+    g += `<g class="${lit ? "tap" : ""}"><path d="M${base} 205L${x(n)} ${tips[n - 1]}" stroke="${lit ? "#e8924a" : "#d9a583"}" stroke-width="28" stroke-linecap="round"/><text x="${x(n)}" y="${tips[n - 1] - 18}" text-anchor="middle" font-size="20" font-weight="700" fill="#d40000">${n}</text><text x="${x(n)}" y="${tips[n - 1] + 9}" text-anchor="middle" font-size="17" font-weight="700" fill="#111">${read ? "" : use.includes(String(n)) ? nm(step[use.length > 1 ? use.indexOf(String(n)) : 0]).slice(0, -1) : "CDEFGAB"[(((start(j) + (left ? 5 - n : n - 1)) % 7) + 7) % 7]}</text></g>`;
   }
   $("hands").innerHTML =
     `<svg viewBox="0 0 ${count * W} 250" role="img" aria-label="Hand moving on the piano keys">${h}<g id="hand">${g}</g></svg>`;
@@ -243,6 +274,42 @@ function hands(j = pos < 0 ? 0 : pos) {
     );
 }
 function tip() {
+  const kind = (n) =>
+    (N[n % 12].includes("#")
+      ? '<span class="chip bk">BLACK key</span> '
+      : '<span class="chip wk">WHITE key</span> ') +
+    nm(n) +
+    " (" +
+    (n - 47) +
+    ")";
+  $("keytype").innerHTML =
+    level == "Staff reading"
+      ? ""
+      : "Use your " +
+        (left ? "left" : "right") +
+        " " +
+        [...fing[pos]]
+          .map(
+            (d) =>
+              [
+                "thumb",
+                "index finger",
+                "middle finger",
+                "ring finger",
+                "little finger",
+              ][d - 1] +
+              " (" +
+              d +
+              ")",
+          )
+          .join(", ") +
+        "<br>Press " +
+        steps[pos].map(kind).join(" + ") +
+        (steps[pos + 1]
+          ? "<br><small>After that: " +
+            steps[pos + 1].map(kind).join(" + ") +
+            "</small>"
+          : "");
   const f = fing[pos],
     hand = left ? "left" : "right";
   hands();
@@ -297,6 +364,7 @@ function score(cur) {
   $("score").innerHTML =
     `<svg width="${w}" viewBox="0 0 ${w} 150" role="img" aria-label="Music staff for this lesson">${h}</svg>`;
   if (cur >= 0) $("score").scrollLeft = cur * 36 - 80;
+  grand(cur);
 }
 const E = {
   "Staff reading": [
@@ -333,9 +401,10 @@ const E = {
     "After finger 3 plays E, slide your thumb underneath to play F.",
     "Press the same key four times, using a different finger each time.",
     "Keep the same hand shape and move it from C to G and back.",
+    "Follow the highlighted note along the staff. Higher on the staff means further right on the keyboard.",
   ],
 };
-function grand() {
+function grand(cur = -1) {
   const w = 70 + steps.length * 36;
   let h = "";
   const line = (y, x1, x2) =>
@@ -363,13 +432,14 @@ function grand() {
       for (let l = base + 10; l <= d; l += 2) line(at(l), x - 9, x + 9);
       if (name[1] == "#")
         h += `<text x="${x - 16}" y="${y + 5}" font-size="15">♯</text>`;
-      h += `<ellipse cx="${x + side}" cy="${y}" rx="6.5" ry="4.8"/>`;
+      h += `<ellipse cx="${x + side}" cy="${y}" rx="6.5" ry="4.8" style="fill:${j == cur ? "#c2375a" : "#17203a"}"/>`;
     });
     if (level != "Staff reading")
       h += `<text x="${x}" y="172" font-size="10" text-anchor="middle">${s.map((n) => nm(n).slice(0, -1)).join("")}</text>`;
   });
   $("full").innerHTML =
     `<svg width="${w}" viewBox="0 -15 ${w} 195" role="img" aria-label="Full staff for this lesson">${h}</svg>`;
+  if (cur >= 0) $("full").scrollLeft = cur * 36 - 120;
 }
 let level = "Staff reading",
   i = 0,
@@ -442,6 +512,7 @@ function hint(a) {
 function stop() {
   timers.forEach(clearTimeout);
   timers = [];
+  $("keytype").textContent = "";
   pos = -1;
   got.clear();
   hint();
@@ -470,10 +541,11 @@ function press(n) {
   if (pos == steps.length) {
     pos = -1;
     score(-1);
+    $("keytype").textContent = "";
     $("status").textContent =
       "Complete with " +
       miss +
-      " wrong notes. Aim for zero, then try Play the melody.";
+      " wrong notes. Aim for zero, then try the Lesson exercise and Practice song.";
   } else {
     score(pos);
     hint(steps[pos]);
@@ -537,11 +609,16 @@ $("listen").onclick = () => {
         score(j);
         hands(j);
         s.forEach(flash);
-      }, j * 800),
+      }, j * 900),
     ),
   );
 };
+$("exit").onclick = () => {
+  document.body.classList.remove("practising");
+  stop();
+};
 $("practise").onclick = () => {
+  document.body.classList.add("practising");
   stop();
   miss = 0;
   pos = 0;
@@ -688,9 +765,32 @@ function pitch(b, rate) {
   return Math.round(69 + 12 * Math.log2(rate / exact / 440));
 }
 
+$("drill").onclick = () => {
+  stop();
+  const lesson = L[level][i],
+    base = q(lesson[2]),
+    f = F[level][i].split(" ");
+  steps = base.concat(base.slice(0, -1).reverse());
+  fing = f.concat(f.slice(0, -1).reverse());
+  left = !!lesson[3];
+  score(-1);
+  grand();
+  hands(0);
+  $("title").textContent = "Exercise: " + lesson[0];
+  $("easy").textContent = "Play forwards, then backwards, slowly and evenly.";
+  $("text").textContent = "Extra practice using the notes of this lesson.";
+  $("notes").textContent =
+    level == "Staff reading"
+      ? "Read each note from the staff."
+      : steps
+          .map((a, j) => a.map(nm).join("+") + " (" + fing[j] + ")")
+          .join("  ");
+  $("sc").scrollLeft = keys[steps[0][0]].offsetLeft - 60;
+  $("practise").onclick();
+};
 $("melody").onclick = () => {
   stop();
-  const [name, s, f] = M[i % M.length];
+  const [name, s, f] = M[(Object.keys(L).indexOf(level) * 5 + i) % M.length];
   steps = q(s);
   fing = f.split(" ");
   left = false;
@@ -706,5 +806,6 @@ $("melody").onclick = () => {
       ? "Read each note from the staff."
       : steps.map((a, j) => nm(a[0]) + " (" + fing[j] + ")").join("  ");
   $("sc").scrollLeft = keys[steps[0][0]].offsetLeft - 60;
+  $("practise").onclick();
 };
 show();
